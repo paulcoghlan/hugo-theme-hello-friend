@@ -1,13 +1,23 @@
-{{ $rotate := "r0" }}
-{{- with .Exif -}}
-  {{- with .Tags -}}
-    {{- with .Orientation -}}
-      {{- if eq . 8 -}}
-        {{ $rotate = "r90" }}
+{{- $rotate := "r0" -}}
+{{- $orientation := 0 -}}
+{{- if ge hugo.Version "0.155.0" -}}
+  {{- with .Meta -}}
+    {{- with .Exif -}}
+      {{- with .Orientation -}}
+        {{- $orientation = . -}}
       {{- end -}}
-    {{ end }}
-  {{ end }}
-{{ else }}
-   {{ warnf "missing exif for: %s" .Permalink }}
-{{ end }}
-{{ return $rotate }}
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+  {{- with .Exif -}}
+    {{- with .Tags -}}
+      {{- with .Orientation -}}
+        {{- $orientation = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if eq $orientation 8 -}}
+  {{- $rotate = "r90" -}}
+{{- end -}}
+{{- return $rotate -}}
