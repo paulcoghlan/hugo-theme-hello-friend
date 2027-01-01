@@ -1,0 +1,7 @@
+{{- $img := .Image -}}
+{{- if or (gt .Image.Width 2048) (gt .Image.Height 2048) -}}
+  {{- $img = .Image.Fit (printf "2048x2048 %s Lanczos q85" .Rotate) -}}
+{{- else if ne .Rotate "r0" -}}
+  {{- $img = .Image.Resize (printf "%dx%d %s Lanczos q85" .Image.Width .Image.Height .Rotate) -}}
+{{- end -}}
+{{- return (dict "src" $img.RelPermalink "w" $img.Width "h" $img.Height) -}}

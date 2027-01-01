@@ -1,0 +1,4 @@
+{{- $rotate := partialCached "get_rotation.html" . .RelPermalink -}}
+{{- $cacheKey := printf "img-large-%s-%s" .RelPermalink $rotate -}}
+{{- $cachedImg := partialCached "get_img_large_inner.html" (dict "Image" . "Rotate" $rotate) $cacheKey -}}
+{{- return $cachedImg -}}

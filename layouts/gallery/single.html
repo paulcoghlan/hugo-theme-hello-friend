@@ -56,9 +56,10 @@
           {{- $title := (replace .Title "" "") -}}          
 
           {{ $img := partial "get_img.html" $src }}
+          {{ $large := partial "get_img_large.html" $src }}
           {{ $exif := partial "exif_info.html" (dict "Resource" $src "Page" $context) }}
               
-          <a class="photo-item" href="{{ .Permalink }}" data-src="{{ .Permalink }}" data-sub-html="<h4>{{ $title }}</h4><p>{{ delimit $exif " | " }}</p>">
+          <a class="photo-item" href="{{ $large.src }}" data-src="{{ $large.src }}" data-download-url="{{ .RelPermalink }}" data-sub-html="<h4>{{ $title }}</h4><p>{{ delimit $exif " | " }}</p>">
             <img loading="lazy" class="img-responsive"
                 src="{{ $img.src }}" alt="{{ $title }}"/>
           </a>
