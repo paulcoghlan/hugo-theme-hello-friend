@@ -1,15 +1,29 @@
+{{- $coverUrl := .Params.Cover -}}
+{{- $src := "" -}}
+{{- if and (not (hasPrefix .Params.Cover "http://")) (not (hasPrefix .Params.Cover "https://")) (not (hasPrefix .Params.Cover "/")) -}}
+  {{- $coverWildcard := printf "**/%s" .Params.Cover -}}
+  {{- $src = .Resources.Get .Params.Cover | default (.Resources.GetMatch $coverWildcard) | default (resources.Get .Params.Cover) -}}
+{{- end -}}
+{{- if and $src (eq $src.ResourceType "image") (ne $src.MediaType.SubType "svg") -}}
+  {{- $rotate := partialCached "get_rotation.html" $src $src.RelPermalink -}}
+  {{- $img := $src -}}
+  {{- if or (gt $src.Width 1600) (gt $src.Height 1600) -}}
+    {{- $img = $src.Fit (printf "1600x1600 %s Lanczos q85" $rotate) -}}
+  {{- else if ne $rotate "r0" -}}
+    {{- $img = $src.Resize (printf "%dx%d %s Lanczos q85" $src.Width $src.Height $rotate) -}}
+  {{- end -}}
+  {{- $coverUrl = $img.RelPermalink -}}
+{{- else if or (hasPrefix .Params.Cover "/") (hasPrefix .Params.Cover "http://") (hasPrefix .Params.Cover "https://") -}}
+  {{/* Absolute or external URL - use as-is */}}
+{{- else if $.Site.Params.UseRelativeCover -}}
+  {{- $coverUrl = printf "%s%s" .Permalink .Params.Cover -}}
+{{- else -}}
+  {{- $coverUrl = .Params.Cover | absURL -}}
+{{- end -}}
 <figure class="post-cover">
-  {{ $coverUrl := .Params.Cover }}
-  {{ if hasPrefix .Params.Cover "/" }}
-    {{/* Absolute path - use as-is */}}
-  {{ else if $.Site.Params.UseRelativeCover }}
-    {{ $coverUrl = printf "%s%s" .Permalink .Params.Cover }}
-  {{ else }}
-    {{ $coverUrl = .Params.Cover | absURL }}
-  {{ end }}
   <img src="{{ $coverUrl }}" alt="{{ .Params.CoverAlt | plainify | default .Title }}"/>
 
-  {{ if .Params.CoverCaption }}
+  {{- if .Params.CoverCaption }}
     <figcaption class="center">{{ .Params.CoverCaption | markdownify }}</figcaption>
-  {{ end }}
+  {{- end }}
 </figure>
