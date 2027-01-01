@@ -1,6 +1,7 @@
 {{- $exif := slice -}}
-{{- $jsonPath := printf "%s.json" (strings.TrimSuffix ".jpg" .Resource.Name) -}}
-{{- with .Page.Resources.GetMatch $jsonPath -}}
+{{- $jsonExact := printf "%s.json" .Resource.Name -}}
+{{- $jsonStem := printf "%s.json" (strings.TrimSuffix (path.Ext .Resource.Name) .Resource.Name) -}}
+{{- with (.Page.Resources.GetMatch $jsonExact | default (.Page.Resources.GetMatch $jsonStem)) -}}
     {{- $jsonData := . | transform.Unmarshal -}}
     {{- /* Handle both array format [{...}] and direct object format {...} */ -}}
     {{- $exifData := $jsonData -}}

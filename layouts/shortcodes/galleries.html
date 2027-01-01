@@ -1,5 +1,11 @@
-{{ $limit := .Get "limit" | default 5 }}
+{{- $limit := int (.Get "limit" | default 5) -}}
+{{- $galleries := slice -}}
+{{- range sort (where .Site.RegularPages "Type" "gallery") ".Date" "desc" -}}
+  {{- if and (ne .Params.browseable false) .Params.Cover -}}
+    {{- $galleries = $galleries | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $pages := first $limit $galleries -}}
 <div class="post list">
-{{ $pages := where .Site.Pages  "Type" "gallery" | first (add (int $limit) 1) }}
-{{ partial "gallery-list.html" (dict "pages" $pages "parentUrl" "")  }}
+{{ partial "gallery-list.html" (dict "pages" $pages "parentUrl" "") }}
 </div>

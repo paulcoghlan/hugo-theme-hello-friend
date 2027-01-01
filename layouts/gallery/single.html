@@ -53,15 +53,20 @@
       <div class="photo-container" id="lightgallery">
         {{- $context := . -}}
         {{- range $src := .Resources.Match "**.jpg" -}}
-          {{- $title := (replace .Title "" "") -}}          
-
           {{ $img := partial "get_img.html" $src }}
           {{ $large := partial "get_img_large.html" $src }}
           {{ $exif := partial "exif_info.html" (dict "Resource" $src "Page" $context) }}
-              
-          <a class="photo-item" href="{{ $large.src }}" data-src="{{ $large.src }}" data-download-url="{{ .RelPermalink }}" data-sub-html="<h4>{{ $title }}</h4><p>{{ delimit $exif " | " }}</p>">
+          {{- $caption := "" -}}
+          {{- if and .Title (ne .Title .Name) -}}
+            {{- $caption = printf "<h4>%s</h4>" .Title -}}
+          {{- end -}}
+          {{- if gt (len $exif) 0 -}}
+            {{- $caption = printf "%s<p>%s</p>" $caption (delimit $exif " | ") -}}
+          {{- end -}}
+
+          <a class="photo-item" href="{{ $large.src }}" data-src="{{ $large.src }}" data-download-url="{{ .RelPermalink }}"{{ with $caption }} data-sub-html="{{ . }}"{{ end }}>
             <img loading="lazy" class="img-responsive"
-                src="{{ $img.src }}" alt="{{ $title }}"/>
+                src="{{ $img.src }}" alt="{{ .Title | default .Name }}"/>
           </a>
         {{ end }}
           

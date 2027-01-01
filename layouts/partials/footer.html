@@ -59,7 +59,7 @@
           showCloseIcon: false
         });
         // Need to re-created lightGallery after fullscreen close
-        $('#lightgallery').on("lgAfterClose", function() {
+        $('#lightgallery').one("lgAfterClose", function() {
           window.lightGallery($('#lightgallery')[0], {
             plugins: [lgAutoplay,lgThumbnail]
           });
